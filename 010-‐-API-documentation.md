@@ -272,9 +272,435 @@ JWT(JSON Web Token)을 새로 발급받을 때 사용하는 API.
 }
 ```
 
-###Post Application
-##Make Post
+# Post Application
+## Make Post
 Post를 작성할 때 사용되는 API.
+>[POST] api/v1/post/{post_id}
+*header
+```
+{
+    "Authorization": "Bearer <access_token>"
+}
+```
+*request
+```
+{
+    "post_title": string,
+    "post_content": string,
+    "post_image": [
+        Object[Image],
+        Object[Image],
+        ...
+    ],
+    "post_tag": [
+        string,
+        string,
+        ...
+    ],
+}
+```
+*response
+```
+ > 201 Created
+{
+    "is_success": True,
+    "detail": post success,
+}
+```
 
+## Get Post
+특정 post를 불러올 때 사용되는 API.
+>[GET] api/v1/post/{post_id}
+*response
+```
+ > 200 OK
+{
+    "post_id": int,
+    "user_id": string,
+    "post_title": string,
+    "post_content": string,
+    "post_image": [
+        Object[Image],
+        Object[Image],
+        ...
+    ],
+    "post_tag":[
+        string,
+        string,
+        ...
+    ],
+    "created_at": Datetime,
+    "likes": int,
+}
+```
 
+## Edit Post
+특정 게시물을 수정할 때 사용되는 API.
+자신이 작성한 게시물만 수정 가능.
+>[PUT] api/v1/post/{post_id}
+*header
+```
+{
+    "Authorization": "Bearer <access_token>"
+}
+```
+*request
+```
+{
+    "post_title": string,
+    "post_content": string,
+    "post_image": [
+        Object[Image],
+        ...
+    ],
+    "post_tag": [
+        string,
+        string,
+        ...
+    ],
+}
+```
+*response
+```
+ > 200 OK
+{
+    "post_id": int,
+    "user_id": string,
+    "post_title": string,
+    "post_content": string,
+    "post_image": [
+        Object[Image],
+        Object[Image],
+        ...
+    ],
+    "post_tag": [
+        string,
+        string,
+        ...
+    ],
+    "created_at": Datetime,
+    "likes": int,
+}
+```
 
+## Delete Post
+특정 게시물을 삭제할 때 사용되는 API.
+자신이 작성한 게시물만 삭제 가능.
+>[DELETE] api/v1/post/{post_id}
+*header
+```
+{
+    "Authorization": "Bearer <access_token>"
+}
+```
+*response
+```
+ > 204 No Content
+{
+    "is_success": True,
+    "detail": post delete success,
+}
+```
+## Get User's Posts
+특정 유저가 작성한 게시물을 불러올 때 사용되는 API.
+>[GET] api/v1/post/posts/{user_id}
+*header
+```
+{
+    "Authorization": "Bearer <access_token>"
+}
+```
+*response
+```
+ > 200 OK
+{
+    "user_posts": [
+        {
+            "post_id": int,
+            "user_id": string,
+            "post_title": string,
+            "post_content": string,
+            "post_image": [
+                Object[Image],
+                Object[Image],
+                ...
+            ],
+            "post_tag": [
+                string,
+                string,
+                ...
+            ],
+            "created_at": Datetime,
+            "likes": int,
+        },
+        {
+            "post_id": int,
+            "user_id": string,
+            "post_title": string,
+            "post_content": string,
+            "post_image": [
+                Object[Image],
+                Object[Image],
+                ...
+            ],
+            "post_tag": [
+                string,
+                string,
+                ...
+            ],
+            "created_at": Datetime,
+            "likes": int,
+        },
+        ...
+    ]
+}
+```
+
+## Get Posts
+메인 페이지에 표시되는 유저 피드 게시물들을 불러올 때 사용되는 API.
+Backend -> 트렌드, 추천 등등 (어떤 포스트(꽃집)들을 메인에 띄울까??)  포스트들을 불러올 알고리즘 및 cache 기능 구현 필요.
+>[GET] api/v1/post/feed
+
+## Get Badge Posts
+취향뱃지 결과에 맞는 게시물들을 불러올 때 사용되는 API.
+>[GET] api/v1/post/posts/{badge}
+```
+```
+{
+    "Authorization": "Bearer <access_token>"
+}
+```
+*response
+```
+ > 200 OK
+{
+    "badge_posts": [
+        {
+            "post_id": int,
+            "user_id": string,
+            "badge": string,
+            "post_title": string,
+            "post_content": string,
+            "post_image": [
+                Object[Image],
+                Object[Image],
+                ...
+            ],
+            "post_tag": [
+                string,
+                string,
+                ...
+            ],
+            "created_at": Datetime,
+            "likes": int,
+        },
+        {
+            "post_id": int,
+            "user_id": string,
+            "badge": string
+            "post_title": string,
+            "post_content": string,
+            "post_image": [
+                Object[Image],
+                Object[Image],
+                ...
+            ],
+            "post_tag": [
+                string,
+                string,
+                ...
+            ],
+            "created_at": Datetime,
+            "likes": int,
+        },
+        ...
+    ]
+}
+```
+
+## Search Posts
+게시물들을 검색하는 데 사용되는 API.
+>[GET] api/v1/post/search
+??? 필터식으로 전달되는 정보, 검색어 검색 알고리즘.
+
+## Make Like
+자신이 특정 게시물에 좋아요를 누를 때 사용되는 API.
+>[POST] api/v1/post/{post_id}/like
+*header
+```
+{
+    "Authorization": "Bearer <access_token>"
+}
+```
+*response
+```
+ > 201 Created
+{
+    "is_success": True,
+    "detail": "post like success"
+}
+```
+## Cancel Like
+특정 게시물에 눌렀던 좋아요를 취소할 때 사용하는 API.
+>[POST] api/v1/post/{post_id}/unlike
+*header
+```
+{
+    "Authorization": "Bearer <access_token>"
+}
+```
+*response
+```
+ > 204 No Content
+{
+    "is_success": True,
+    "detail": "cancel post like success"
+}
+```
+# Review Application
+## Make Review
+리뷰를 작성할 때 사용되는 API.
+>[POST] api/v1/review/{review_id}
+*header
+```
+{
+    "Authorization": "Bearer <access_token>"
+}
+```
+*request
+```
+{   
+    "review_content": string,
+    "review_image": [
+        Object[Image],
+        Object[Image],
+        ...
+    ],
+}
+```
+*response
+```
+ > 201 Created
+{
+    "is_success": True,
+    "detail": review success,
+}
+```
+
+## Get Review
+특정 리뷰를 불러올 때 사용되는 API.
+>[GET] api/v1/review/{review_id}
+*response
+```
+ > 200 OK
+{
+    "review_id": int,
+    "user_id": string,
+    "reviewed_user": string,
+    "review_content": string,
+    "review_image": [
+        Object[Image],
+        Object[Image],
+        ...
+    ],
+    "created_at": Datetime,
+}
+```
+
+## Edit Review
+특정 리뷰를 수정할 때 사용되는 API.
+자신이 작성한 리뷰만 수정 가능.
+>[PUT] api/v1/review/{review_id}
+*header
+```
+{
+    "Authorization": "Bearer <access_token>"
+}
+```
+*request
+```
+{
+    "review_content": string,
+    "review_image": [
+        Object[Image],
+        ...
+    ],
+}
+```
+*response
+```
+ > 200 OK
+{
+    "review_id": int,
+    "user_id": string,
+    "reviewed_user": string,
+    "review_content": string,
+    "review_image": [
+        Object[Image],
+        Object[Image],
+        ...
+    ],
+    "created_at": Datetime,
+}
+```
+
+## Delete Review
+특정 리뷰을 삭제할 때 사용되는 API.
+자신이 작성한 리뷰만 삭제 가능.
+>[DELETE] api/v1/review/{review_id}
+*header
+```
+{
+    "Authorization": "Bearer <access_token>"
+}
+```
+*response
+```
+ > 204 No Content
+{
+    "is_success": True,
+    "detail": review delete success,
+}
+```
+## Get User's Reviews
+특정 유저가 작성한 리뷰를 불러올 때 사용되는 API.
+>[GET] api/v1/review/reviews/{user_id}
+*header
+```
+{
+    "Authorization": "Bearer <access_token>"
+}
+```
+*response
+```
+ > 200 OK
+{
+    "user_reviews": [
+        {
+            "review_id": int,
+            "user_id": string,
+            "reviewed_user": string,
+            "review_content": string,
+            "review_image": [
+                Object[Image],
+                Object[Image],
+                ...
+            ],
+            "created_at": Datetime,
+        },
+        {
+            "review_id": int,
+            "user_id": string,
+            "reviewed_user": string,
+            "review_content": string,
+            "review_image": [
+                Object[Image],
+                Object[Image],
+                ...
+            ],
+            "created_at": Datetime,
+        },
+        ...
+    ]
+}
+```
