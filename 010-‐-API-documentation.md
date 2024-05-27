@@ -465,7 +465,6 @@ Backend -> 트렌드, 추천 등등 (어떤 포스트(꽃집)들을 메인에 �
 취향뱃지 결과에 맞는 게시물들을 불러올 때 사용되는 API.
 >[GET] api/v1/post/posts/{badge}
 ```
-```
 {
     "Authorization": "Bearer <access_token>"
 }
